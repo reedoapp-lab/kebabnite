@@ -10,7 +10,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="bg-[#050507] border-t border-red-900/30 pt-10 sm:pt-14 2xl:pt-16 pb-28 sm:pb-14 text-slate-400 text-xs 2xl:text-sm w-full overflow-x-hidden">
+    <footer className="bg-[#1b1b22] dark:bg-[#050507] border-t border-red-900/25 dark:border-red-900/30 pt-10 sm:pt-14 2xl:pt-16 pb-28 sm:pb-14 text-slate-300 dark:text-slate-400 text-xs 2xl:text-sm w-full overflow-x-hidden transition-colors duration-300">
       <div className="fluid-4k-container px-3 sm:px-6 lg:px-8">
         
         {/* Main Footer Row */}

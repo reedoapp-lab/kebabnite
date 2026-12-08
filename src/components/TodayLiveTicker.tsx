@@ -154,7 +154,7 @@ export const TodayLiveTicker: React.FC<TodayLiveTickerProps> = ({ onNavigate }) 
   ];
 
   return (
-    <div className="w-full bg-[#111115] border-b border-red-600/30 text-xs 2xl:text-sm text-slate-200 overflow-hidden relative shadow-lg">
+    <div className="w-full bg-[#24242d] dark:bg-[#111115] border-b border-red-600/30 text-xs 2xl:text-sm text-slate-200 overflow-hidden relative shadow-md dark:shadow-lg transition-colors duration-300">
       <div className="fluid-4k-container flex items-stretch">
         
         {/* Static Left Badge for immediate context with soft edges */}
@@ -177,7 +177,7 @@ export const TodayLiveTicker: React.FC<TodayLiveTickerProps> = ({ onNavigate }) 
                 <span className={item.highlight ? 'font-bold text-white' : ''}>
                   {item.text}
                 </span>
-                <span className="text-red-600/50 ml-3 sm:ml-4 font-bold">✦</span>
+                <span className="text-red-500/60 ml-3 sm:ml-4 font-bold">✦</span>
               </div>
             ))}
 
@@ -191,20 +191,20 @@ export const TodayLiveTicker: React.FC<TodayLiveTickerProps> = ({ onNavigate }) 
                 <span className={item.highlight ? 'font-bold text-white' : ''}>
                   {item.text}
                 </span>
-                <span className="text-red-600/50 ml-3 sm:ml-4 font-bold">✦</span>
+                <span className="text-red-500/60 ml-3 sm:ml-4 font-bold">✦</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Right CTA Button: Direct Jump to Today's Menu */}
-        <div className="shrink-0 z-10 flex items-center bg-[#111115] pl-1.5 pr-2 sm:px-3">
+        <div className="shrink-0 z-10 flex items-center bg-[#24242d] dark:bg-[#111115] pl-1.5 pr-2 sm:px-3 transition-colors duration-300">
           <button
             onClick={() => {
               onNavigate('todays-menu');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/50 text-white font-bold text-[10px] sm:text-xs 2xl:text-sm transition-all hover:scale-105 whitespace-nowrap"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-xl bg-red-600/25 hover:bg-red-600 border border-red-500/50 text-white font-bold text-[10px] sm:text-xs 2xl:text-sm transition-all hover:scale-105 whitespace-nowrap"
           >
             <span className="hidden sm:inline">View Specials</span>
             <span className="sm:hidden">Specials</span>

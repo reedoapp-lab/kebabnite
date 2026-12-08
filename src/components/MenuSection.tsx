@@ -84,13 +84,13 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
       {/* Menu Header */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 sm:gap-8 mb-6 sm:mb-10 relative">
         <div className="flex-1 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-600/15 border border-red-500/30 text-red-400 text-xs 2xl:text-sm font-bold mb-2.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-50 dark:bg-red-600/15 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-400 text-xs 2xl:text-sm font-bold mb-2.5">
             <span>🥙 Carrickfergus Takeaway Menu</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-bold text-white tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-bold text-slate-900 dark:text-white tracking-tight">
             Our Complete Menu
           </h1>
-          <p className="text-xs sm:text-sm lg:text-base 2xl:text-lg text-slate-300 mt-2 max-w-2xl mx-auto sm:mx-0 leading-relaxed">
+          <p className="text-xs sm:text-sm lg:text-base 2xl:text-lg text-slate-600 dark:text-slate-300 mt-2 max-w-2xl mx-auto sm:mx-0 leading-relaxed">
             Pick your favourites, customize items, and order online for fast local delivery or collection.
           </p>
 
@@ -106,23 +106,23 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
           )}
         </div>
 
-        {/* Right Side Mascot: Transparent PNG integrated directly onto the black background */}
+        {/* Right Side Mascot */}
         <div className="relative flex items-center justify-center sm:justify-end shrink-0">
           <div
             aria-hidden="true"
-            className="absolute inset-0 m-auto w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-full bg-gradient-to-tr from-red-600/20 via-amber-500/10 to-transparent blur-3xl pointer-events-none"
+            className="absolute inset-0 m-auto w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-full bg-gradient-to-tr from-red-500/15 via-amber-400/15 to-transparent dark:from-red-600/20 dark:via-amber-500/10 blur-3xl pointer-events-none"
           />
           <img
             src="/assets/aistudio/Thoughtful_Owl_Chef_with_Kebab_Nite_Menu_2e311580.png"
             alt="Thoughtful Kebab Nite Owl Chef reading the Kebab Nite Menu"
-            className="relative z-10 w-36 sm:w-44 md:w-52 lg:w-60 2xl:w-72 h-auto object-contain select-none filter drop-shadow-[0_18px_36px_rgba(220,38,38,0.22)] transition-transform duration-500 ease-out hover:scale-[1.03]"
+            className="relative z-10 w-36 sm:w-44 md:w-52 lg:w-60 2xl:w-72 h-auto object-contain select-none filter drop-shadow-[0_14px_24px_rgba(15,23,42,0.18)] dark:drop-shadow-[0_18px_36px_rgba(220,38,38,0.22)] transition-transform duration-500 ease-out hover:scale-[1.03]"
             referrerPolicy="no-referrer"
           />
         </div>
       </div>
 
       {/* Search & Dietary Filters Bar */}
-      <div className="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 bg-[#111114] p-3 2xl:p-4 rounded-3xl border border-red-900/30 shadow-lg">
+      <div className="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 bg-slate-50 dark:bg-[#111114] p-3 2xl:p-4 rounded-3xl border border-slate-200 dark:border-red-900/30 shadow-md dark:shadow-lg">
         
         {/* Search input with soft edges */}
         <div className="relative flex-1">
@@ -132,12 +132,12 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search kebabs, hogies, pizzas, burgers, chips, dips..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-neutral-900/90 border border-neutral-700/80 text-white placeholder-slate-400 text-xs sm:text-sm 2xl:text-base focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-neutral-900/90 border border-slate-300 dark:border-neutral-700/80 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm 2xl:text-base focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             >
               Clear
             </button>
@@ -150,11 +150,11 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             onClick={() => setFilterSpicyOnly(!filterSpicyOnly)}
             className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-2xl text-xs 2xl:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
               filterSpicyOnly
-                ? 'bg-red-600 text-white border border-red-400 shadow-md'
-                : 'bg-neutral-900 text-slate-300 border border-neutral-700 hover:border-red-400/50'
+                ? 'bg-red-600 text-white border border-red-500 shadow-md'
+                : 'bg-white dark:bg-neutral-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-neutral-700 hover:border-red-400'
             }`}
           >
-            <Flame className="w-3.5 h-3.5 text-red-400" />
+            <Flame className={`w-3.5 h-3.5 ${filterSpicyOnly ? 'text-white' : 'text-red-500 dark:text-red-400'}`} />
             <span>Spicy Only</span>
           </button>
 
@@ -163,10 +163,10 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             className={`flex-1 sm:flex-none px-3.5 py-2.5 rounded-2xl text-xs 2xl:text-sm font-bold flex items-center justify-center gap-1.5 transition-all ${
               filterVegOnly
                 ? 'bg-amber-500 text-black border border-amber-400 shadow-md'
-                : 'bg-neutral-900 text-slate-300 border border-neutral-700 hover:border-amber-400/50'
+                : 'bg-white dark:bg-neutral-900 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-neutral-700 hover:border-amber-500'
             }`}
           >
-            <Leaf className="w-3.5 h-3.5 text-amber-400" />
+            <Leaf className={`w-3.5 h-3.5 ${filterVegOnly ? 'text-black' : 'text-amber-600 dark:text-amber-400'}`} />
             <span>Veg Only</span>
           </button>
         </div>
@@ -184,7 +184,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 className={`px-4 py-2.5 rounded-2xl text-xs 2xl:text-sm font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   isActive
                     ? 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg scale-105'
-                    : 'bg-neutral-900/80 text-slate-300 border border-neutral-800 hover:bg-neutral-800 hover:text-white'
+                    : 'bg-slate-100 dark:bg-neutral-900/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-neutral-800 hover:bg-slate-200 dark:hover:bg-neutral-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <span>{cat.name}</span>
@@ -196,11 +196,11 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
 
       {/* Active Category Description Notice */}
       {selectedCategory !== 'all' && (
-        <div className="mb-6 p-3.5 rounded-2xl bg-neutral-900/60 border border-red-950/50 text-xs 2xl:text-sm text-amber-300 flex items-center justify-between">
+        <div className="mb-6 p-3.5 rounded-2xl bg-amber-50/80 dark:bg-neutral-900/60 border border-amber-200 dark:border-red-950/50 text-xs 2xl:text-sm text-amber-900 dark:text-amber-300 flex items-center justify-between">
           <span>{CATEGORIES.find((c) => c.id === selectedCategory)?.description}</span>
           <button
             onClick={() => setSelectedCategory('all')}
-            className="text-red-400 hover:text-white font-bold underline ml-2 shrink-0"
+            className="text-red-600 dark:text-red-400 hover:text-slate-900 dark:hover:text-white font-bold underline ml-2 shrink-0"
           >
             Show All
           </button>
@@ -211,8 +211,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
       {filteredItems.length === 0 ? (
         <div className="text-center py-16 cartoon-card p-8 rounded-3xl">
           <p className="text-3xl mb-2">🔍</p>
-          <h3 className="font-display text-lg font-bold text-white">No items found</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">No items found</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
             Try adjusting your search terms or clearing the dietary filters.
           </p>
           <button
@@ -240,14 +240,14 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               >
                 {/* Realistic Menu Item Photo */}
                 {item.image && (
-                  <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-black border-b border-red-900/30">
+                  <div className="relative w-full h-44 sm:h-48 overflow-hidden bg-slate-900 border-b border-slate-200 dark:border-red-900/30">
                     <img
                       src={item.image}
                       alt={item.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       referrerPolicy="no-referrer"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141318] via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent dark:from-[#141318] pointer-events-none" />
                     
                     {/* Top Badges */}
                     <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
@@ -293,31 +293,31 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             </span>
                           )}
                           {item.vegetarian && (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-neutral-800 text-white">
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-800 text-white">
                               Veg
                             </span>
                           )}
                         </div>
-                        <span className="font-mono text-base font-black text-amber-400 shrink-0">
+                        <span className="font-mono text-base font-black text-amber-600 dark:text-amber-400 shrink-0">
                           £{displayPrice.toFixed(2)}
                         </span>
                       </div>
                     )}
 
                     {/* Title */}
-                    <h3 className="font-display text-base sm:text-lg font-bold text-white group-hover:text-red-400 transition-colors">
+                    <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
                       {item.name}
                     </h3>
 
                     {/* Description */}
-                    <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
                       {item.description}
                     </p>
 
                     {/* Optional Variants Selector */}
                     {item.variants && item.variants.length > 0 && (
-                      <div className="mt-3 pt-2 border-t border-neutral-800">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                      <div className="mt-3 pt-2 border-t border-slate-200 dark:border-neutral-800">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
                           Choose Style / Size:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -330,7 +330,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
                                   isSelected
                                     ? 'bg-red-600 text-white font-bold shadow'
-                                    : 'bg-neutral-800 text-slate-300 hover:bg-neutral-700'
+                                    : 'bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-neutral-700'
                                 }`}
                               >
                                 <span>{v.name}</span>
@@ -344,7 +344,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   </div>
 
                   {/* Card Actions */}
-                  <div className="mt-4 pt-3 border-t border-neutral-800">
+                  <div className="mt-4 pt-3 border-t border-slate-200 dark:border-neutral-800">
                     <button
                       onClick={() => handleAddItem(item)}
                       className="cartoon-btn-primary w-full py-2.5 px-3 rounded-2xl text-xs 2xl:text-sm font-bold flex items-center justify-center gap-1.5 tracking-wide shadow-md active:scale-95 transition-transform"
@@ -363,11 +363,11 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
       )}
 
       {/* Bottom Takeaway Info */}
-      <div className="mt-12 2xl:mt-16 p-6 sm:p-8 2xl:p-10 rounded-3xl bg-gradient-to-r from-[#181014] via-[#200e12] to-[#181014] border border-red-600/30 text-center space-y-4 shadow-2xl">
-        <h4 className="font-display text-xl sm:text-2xl 2xl:text-3xl font-bold text-white">
+      <div className="mt-12 2xl:mt-16 p-6 sm:p-8 2xl:p-10 rounded-3xl bg-gradient-to-r from-red-50 via-white to-amber-50/70 dark:from-[#181014] dark:via-[#200e12] dark:to-[#181014] border border-red-200 dark:border-red-600/30 text-center space-y-4 shadow-xl dark:shadow-2xl">
+        <h4 className="font-display text-xl sm:text-2xl 2xl:text-3xl font-bold text-slate-900 dark:text-white">
           Ordering for the Family or a Late Night Session?
         </h4>
-        <p className="text-xs sm:text-sm 2xl:text-base text-slate-300 max-w-xl 2xl:max-w-2xl mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm 2xl:text-base text-slate-600 dark:text-slate-300 max-w-xl 2xl:max-w-2xl mx-auto leading-relaxed">
           All food is freshly oven-baked and prepared upon order. Order online now for fast counter pickup or hot local delivery across Carrickfergus!
         </p>
         <div>

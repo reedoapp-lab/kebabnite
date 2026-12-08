@@ -1,6 +1,5 @@
 import React from 'react';
-import { Phone, ShoppingBag, Menu as MenuIcon, X } from 'lucide-react';
-import { SHOP_INFO } from '../data/menuData';
+import { ShoppingBag, Menu as MenuIcon, X, Sun, Moon } from 'lucide-react';
 import { PageId, OrderItem } from '../types';
 
 interface HeaderProps {
@@ -8,6 +7,8 @@ interface HeaderProps {
   setCurrentPage: (page: PageId) => void;
   orderList: OrderItem[];
   setIsDrawerOpen: (open: boolean) => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,6 +16,8 @@ export const Header: React.FC<HeaderProps> = ({
   setCurrentPage,
   orderList,
   setIsDrawerOpen,
+  theme,
+  onToggleTheme,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -28,8 +31,8 @@ export const Header: React.FC<HeaderProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#08080a]/90 backdrop-blur-xl border-b border-red-600/20 shadow-2xl transition-all">
-      {/* Top Banner Notice: Black & Red */}
+    <header className="sticky top-0 z-40 w-full bg-[#1c1c23]/95 dark:bg-[#08080a]/92 backdrop-blur-xl border-b border-red-600/25 dark:border-red-600/20 shadow-lg dark:shadow-2xl transition-colors duration-300">
+      {/* Top Banner Notice: Crimson Red */}
       <div className="bg-gradient-to-r from-red-700 via-red-600 to-red-700 text-white text-[11px] sm:text-xs 2xl:text-sm py-1.5 px-3 sm:px-4 text-center font-bold tracking-wide">
         <span className="block truncate">
           🔥 Serving Carrickfergus · Open Today From 4:00 PM · Online Ordering Available
@@ -37,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="fluid-4k-container px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 sm:gap-6 h-16 sm:h-20 lg:h-22 2xl:h-24 py-1 sm:py-2">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-5 h-16 sm:h-20 lg:h-22 2xl:h-24 py-1 sm:py-2">
           
           {/* Zone 1: Brand Zone */}
           <button
@@ -68,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Zone 2: Navigation Links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-8 2xl:gap-10 text-sm 2xl:text-base font-semibold">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-7 2xl:gap-10 text-sm 2xl:text-base font-semibold">
             {navLinks.map((link) => {
               const isActive = currentPage === link.id;
               return (
@@ -80,13 +83,13 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className={`relative py-2 px-3 rounded-xl transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                     isActive
-                      ? 'text-white bg-red-600/20 font-bold border border-red-500/30 shadow-inner'
-                      : 'text-slate-300 hover:text-white hover:bg-neutral-900/60'
+                      ? 'text-white bg-red-600/25 font-bold border border-red-500/35 shadow-inner'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   <span>{link.label}</span>
                   {link.isLive && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-red-600/30 border border-red-500 text-[9px] 2xl:text-[10px] font-black uppercase text-amber-300 flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-600/35 border border-red-500 text-[9px] 2xl:text-[10px] font-black uppercase text-amber-300 flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-red-500 live-pulse" />
                       LIVE
                     </span>
@@ -99,12 +102,32 @@ export const Header: React.FC<HeaderProps> = ({
             })}
           </nav>
 
-          {/* Zone 3: Primary Action & Food Cart */}
-          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+          {/* Zone 3: Theme Toggle, Food Cart & Primary Action */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Theme Toggle (Light / Dark) */}
+            <button
+              onClick={onToggleTheme}
+              className="flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 dark:bg-neutral-900/90 dark:hover:bg-neutral-800 border border-white/15 dark:border-neutral-700 text-slate-100 text-xs font-bold transition-all shadow-sm active:scale-95"
+              title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              aria-label={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            >
+              {theme === 'light' ? (
+                <>
+                  <Moon className="w-4 h-4 text-amber-300" />
+                  <span className="hidden xl:inline text-slate-200">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-4 h-4 text-amber-400" />
+                  <span className="hidden xl:inline text-slate-200">Light</span>
+                </>
+              )}
+            </button>
+
             {/* Food Cart button with soft edges */}
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="relative flex items-center gap-2 p-2 sm:px-4 sm:py-2.5 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800 border border-red-500/30 text-white text-xs 2xl:text-sm font-bold transition-all shadow-md active:scale-95"
+              className="relative flex items-center gap-2 p-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 dark:bg-neutral-900/90 dark:hover:bg-neutral-800 border border-red-500/35 text-white text-xs 2xl:text-sm font-bold transition-all shadow-md active:scale-95"
               title="View my Food Cart"
             >
               <ShoppingBag className="w-4 h-4 text-amber-400" />
@@ -116,10 +139,10 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
-            {/* Header Order Online button (without phone number) */}
+            {/* Header Order Online button */}
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="cartoon-btn-primary flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm 2xl:text-base font-bold tracking-wide shadow-lg whitespace-nowrap active:scale-95 transition-transform"
+              className="cartoon-btn-primary flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm 2xl:text-base font-bold tracking-wide shadow-lg whitespace-nowrap active:scale-95 transition-transform"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Order Online</span>
@@ -128,7 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Mobile / Tablet Menu Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2.5 text-white hover:text-red-400 rounded-2xl bg-neutral-900/90 border border-neutral-700"
+              className="lg:hidden p-2.5 text-white hover:text-red-400 rounded-2xl bg-white/10 dark:bg-neutral-900/90 border border-white/15 dark:border-neutral-700"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <MenuIcon className="w-5 h-5 sm:w-6 sm:h-6" />}
@@ -140,9 +163,16 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile & Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#0e0e12] border-b border-red-500/30 px-4 pt-3 pb-5 space-y-2.5 shadow-2xl">
-          <div className="text-[11px] font-bold text-amber-400 uppercase tracking-wider px-3 pb-1 border-b border-neutral-800">
-            📍 18A High Street, Carrickfergus · BT38 7AF
+        <div className="lg:hidden bg-[#1e1e26] dark:bg-[#0e0e12] border-b border-red-500/30 px-4 pt-3 pb-5 space-y-2.5 shadow-2xl">
+          <div className="flex items-center justify-between text-[11px] font-bold text-amber-400 uppercase tracking-wider px-3 pb-2 border-b border-white/10 dark:border-neutral-800">
+            <span>📍 18A High Street, Carrickfergus</span>
+            <button
+              onClick={onToggleTheme}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-white text-[11px] font-bold"
+            >
+              {theme === 'light' ? <Moon className="w-3.5 h-3.5 text-amber-300" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
+              <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+            </button>
           </div>
           {navLinks.map((link) => {
             const isActive = currentPage === link.id;
@@ -156,8 +186,8 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-between min-h-[44px] ${
                   isActive
-                    ? 'bg-red-600/20 text-red-400 border border-red-500/40'
-                    : 'text-slate-200 hover:bg-neutral-800'
+                    ? 'bg-red-600/25 text-red-300 border border-red-500/40'
+                    : 'text-slate-200 hover:bg-white/10'
                 }`}
               >
                 <span>{link.label}</span>
