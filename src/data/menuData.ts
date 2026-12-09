@@ -1345,3 +1345,73 @@ export const RECOMMENDED_UPSELLS: UpsellItem[] = [
   { id: 'side-naan-warm', name: 'Large Warm Plain Naan', category: 'sides', price: 2.50, description: 'Fresh oven-warmed soft bread' },
 ];
 
+// Weekend deal shown on Today's Menu when no weekday special applies (Fri–Sun).
+export const WEEKEND_SPECIAL = {
+  day: 'Weekend',
+  title: 'Weekend Kebab Feast & Munchy Box Deal',
+  price: 15.0,
+  regularPrice: 20.0,
+  desc: 'Succulent oven-roasted doner & chicken kebab with hot seasoned chips, dips and cold soft drink.',
+  image: '/assets/food/munchy_box.jpg',
+};
+
+// Price of the build-your-own supper on Today's Menu (fixed price, custom contents).
+export const CUSTOM_SUPPER_PRICE = 8.5;
+
+// Top fresh oven picks for today.
+export const TODAYS_CHEF_PICKS = [
+    {
+      id: 'kebab-doner-large',
+      name: 'Oven-Roasted Doner Kebab',
+      category: 'Kebabs',
+      price: 7.5,
+      desc: 'Thinly sliced tender spiced doner meat roasted in our ovens, served in warm fresh pita bread with crisp salad & garlic mayo.',
+      image: '/assets/food/doner_kebab.jpg',
+      badge: 'Bestseller',
+    },
+    {
+      id: 'hogie-mixed',
+      name: 'Signature Mixed Kebab Naan Hogie',
+      category: 'Hogies',
+      price: 11.0,
+      desc: 'Doner and roast chicken rolled in a massive fresh warm naan with seasoned chips, melted cheddar, salad & house sauce.',
+      image: '/assets/food/signature_hogie.jpg',
+      badge: 'Chef Favorite',
+    },
+    {
+      id: 'pizza-special-12',
+      name: '12" Kebab Nite Special Pizza',
+      category: 'Pizzas',
+      price: 12.0,
+      desc: 'Freshly stretched dough baked in our hot oven with 100% mozzarella, doner meat, chicken, onions, peppers & chilli swirl.',
+      image: '/assets/food/oven_pizza.jpg',
+      badge: 'Oven Baked',
+    },
+    {
+      id: 'munchy-10',
+      name: '10" Super Munchy Box',
+      category: 'Meal Deals',
+      price: 11.0,
+      desc: 'Box filled with doner meat, chicken goujons, onion rings, sausages, hot chips, 2 dips & salad.',
+      image: '/assets/food/munchy_box.jpg',
+      badge: 'Unbeatable Value',
+    },
+    {
+      id: 'side-garlic-chips',
+      name: 'Garlic Butter & Cheese Chips',
+      category: 'Sides & Dips',
+      price: 4.8,
+      desc: 'Golden crisp chips tossed in aromatic garlic butter and smothered with grated melted cheddar cheese.',
+      image: '/assets/food/garlic_cheese_chips.jpg',
+      badge: 'Customer Choice',
+    },
+    {
+      id: 'shake-choc',
+      name: 'Deluxe Thick Milkshake',
+      category: 'Drinks & Shakes',
+      price: 3.5,
+      desc: 'Ultra-thick creamy milkshake blended with rich dairy ice cream. Chocolate, strawberry or vanilla.',
+      image: '/assets/food/thick_milkshake.jpg',
+      badge: 'Sweet Treat',
+    },
+];

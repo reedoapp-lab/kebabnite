@@ -1,5 +1,6 @@
 import express from 'express';
 import { GoogleGenAI } from '@google/genai';
+import { createPaymentIntent, verifyPaymentIntent, paymentErrorResponse } from './lib/payments';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
@@ -94,6 +95,25 @@ app.post('/api/chat', async (req, res) => {
     res.json({
       reply: "Welcome to Kebab Nite Carrickfergus! You can browse our full menu, add £15 specials to your Food Cart, choose Cash on Delivery or Card, or check your previous orders in 'My Orders' with your phone number."
     });
+  }
+});
+
+// Online payments (Stripe). Pricing happens on the server; see lib/payments.ts.
+app.post('/api/payments/intent', async (req, res) => {
+  try {
+    res.json(await createPaymentIntent(req.body));
+  } catch (err) {
+    const { status, body } = paymentErrorResponse(err);
+    res.status(status).json(body);
+  }
+});
+
+app.post('/api/payments/verify', async (req, res) => {
+  try {
+    res.json(await verifyPaymentIntent(req.body));
+  } catch (err) {
+    const { status, body } = paymentErrorResponse(err);
+    res.status(status).json(body);
   }
 });
 

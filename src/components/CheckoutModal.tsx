@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   CreditCard,
@@ -28,7 +28,11 @@ import {
 } from '../types';
 import { SHOP_INFO, RECOMMENDED_UPSELLS, UpsellItem } from '../data/menuData';
 import { submitOrder } from '../services/orderService';
+import { createPaymentIntent, verifyPayment } from '../services/paymentService';
+import { stripePromise, STRIPE_APPEARANCE } from '../lib/stripe';
 import { PaymentMethodBadges } from './PaymentMethodBadges';
+import { StripeCardForm, StripeCardFormHandle } from './StripeCardForm';
+import { Elements } from '@stripe/react-stripe-js';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -82,20 +86,41 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [allergenAcknowledged, setAllergenAcknowledged] = useState<boolean>(false);
   const [allergenError, setAllergenError] = useState<string | null>(null);
 
-  // Online Payments is the primary method; Cash is an optional fallback
+  // Online card & wallet payments go through Stripe's Payment Element; Cash on Delivery is the backup.
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('online_card');
-
-  // Online Card details (Stripe online payment)
-  const [cardNumber, setCardNumber] = useState<string>('');
-  const [cardExpiry, setCardExpiry] = useState<string>('');
-  const [cardCvc, setCardCvc] = useState<string>('');
-  const [cardholderName, setCardholderName] = useState<string>('');
-  const [cardError, setCardError] = useState<string | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const stripeFormRef = useRef<StripeCardFormHandle>(null);
 
   // Submission & Processing States
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [processingStatus, setProcessingStatus] = useState<string>('Processing...');
   const [completedOrder, setCompletedOrder] = useState<TransactionRecord | null>(null);
+
+  // Create a Stripe PaymentIntent whenever the customer is on the card payment step and the basket changes.
+  // The server prices the basket; the browser only sends the items.
+  const basketKey = JSON.stringify(orderList.map((i) => [i.itemId, i.variant ?? null, i.quantity])) + '|' + orderType;
+  useEffect(() => {
+    if (!isOpen || step !== 'payment' || paymentMethod !== 'online_card') return;
+    setClientSecret(null);
+    if (!stripePromise) {
+      setPaymentError('Online card payments are not available right now. Please choose Cash on Delivery.');
+      return;
+    }
+    let cancelled = false;
+    setPaymentError(null);
+    createPaymentIntent(orderList, orderType, customer.email)
+      .then((res) => {
+        if (!cancelled) setClientSecret(res.clientSecret);
+      })
+      .catch((err: any) => {
+        if (!cancelled) setPaymentError(err?.message || 'Could not start the card payment. Please try again.');
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, step, paymentMethod, basketKey, customer.email]);
 
   if (!isOpen) return null;
 
@@ -106,30 +131,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   // 5% platform and online ordering fee (calculated on pre-fee sum)
   const platformFee = Number(((itemsSubtotal + deliveryFee) * 0.05).toFixed(2));
   const totalAmount = Number((itemsSubtotal + deliveryFee + platformFee).toFixed(2));
-
-  // Format Card Number (adds spaces every 4 digits)
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 16);
-    const formatted = raw.replace(/(\d{4})(?=\d)/g, '$1 ');
-    setCardNumber(formatted);
-    if (cardError) setCardError(null);
-  };
-
-  // Format Expiry (MM/YY)
-  const handleCardExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 4);
-    if (raw.length >= 3) {
-      setCardExpiry(`${raw.slice(0, 2)}/${raw.slice(2)}`);
-    } else {
-      setCardExpiry(raw);
-    }
-  };
-
-  // Format CVC
-  const handleCardCvcChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, '').slice(0, 4);
-    setCardCvc(raw);
-  };
 
   const handleToggleAllergen = (item: string) => {
     if (item === 'No Known Allergies') {
@@ -189,62 +190,40 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleProceedToPayment = () => {
     if (validateDetailsStep()) {
-      if (!cardholderName.trim()) {
-        setCardholderName(customer.fullName);
-      }
       setStep('payment');
     }
   };
 
-  const handleExecutePaymentAndOrder = async (chosenMethod: PaymentMethod = paymentMethod) => {
-    if (orderList.length === 0) {
-      alert('Your cart is empty. Please add items to order.');
+  const handleOnlinePayment = async () => {
+    if (!stripeFormRef.current) {
+      setPaymentError('The secure card form is still loading. Please wait a moment and try again.');
+      return;
+    }
+    setPaymentError(null);
+    setIsSubmitting(true);
+    setProcessingStatus('Connecting to Stripe secure gateway...');
+
+    const result = await stripeFormRef.current.confirm();
+    if (result.error || !result.paymentIntentId) {
+      setPaymentError(result.error || 'Your payment could not be completed. Please try again.');
+      setIsSubmitting(false);
       return;
     }
 
-    // Validate online card details if paying via card
-    if (chosenMethod === 'online_card') {
-      const cleanNum = cardNumber.replace(/\s/g, '');
-      if (cleanNum.length < 15) {
-        setCardError('Please enter a valid 16-digit card number.');
-        return;
-      }
-      if (cardExpiry.length < 5) {
-        setCardError('Please enter a valid expiry date (MM/YY).');
-        return;
-      }
-      if (cardCvc.length < 3) {
-        setCardError('Please enter your 3 or 4 digit CVC security code.');
-        return;
-      }
-      if (!cardholderName.trim()) {
-        setCardError('Please enter the name printed on the card.');
-        return;
-      }
+    // The server re-prices the basket and confirms with Stripe before we save anything as paid.
+    setProcessingStatus('Confirming payment with Kebab Nite...');
+    try {
+      await verifyPayment(result.paymentIntentId, orderList, orderType);
+    } catch (err: any) {
+      setPaymentError(err?.message || 'We could not confirm your payment. Please contact the shop.');
+      setIsSubmitting(false);
+      return;
     }
 
-    setCardError(null);
-    setIsSubmitting(true);
+    await completeOrder('online_card', result.paymentIntentId);
+  };
 
-    // Online payment processing simulation (Stripe gateway handoff)
-    if (chosenMethod === 'online_card' || chosenMethod === 'apple_pay') {
-      setProcessingStatus(
-        chosenMethod === 'apple_pay'
-          ? 'Authorizing Apple Pay biometrics...'
-          : 'Connecting to Stripe secure gateway...'
-      );
-      await new Promise((r) => setTimeout(r, 600));
-
-      setProcessingStatus('Verifying card credentials...');
-      await new Promise((r) => setTimeout(r, 600));
-
-      setProcessingStatus('Payment authorized! Dispatching ticket to Kebab Nite kitchen...');
-      await new Promise((r) => setTimeout(r, 500));
-    } else {
-      setProcessingStatus('Registering Cash on Delivery order with kitchen...');
-      await new Promise((r) => setTimeout(r, 500));
-    }
-
+  const completeOrder = async (chosenMethod: PaymentMethod, paymentIntentId?: string) => {
     const now = new Date();
     const orderNum = `KN-${now.getFullYear().toString().slice(-2)}-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -262,6 +241,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       deliveryFee,
       platformFee,
       total: totalAmount,
+      paymentIntentId,
       allergens: {
         hasAllergies,
         selectedAllergens,
@@ -280,6 +260,24 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     setIsSubmitting(false);
     setStep('confirmation');
     onClearOrder();
+  };
+
+  const handleExecutePaymentAndOrder = async (chosenMethod: PaymentMethod = paymentMethod) => {
+    if (orderList.length === 0) {
+      alert('Your cart is empty. Please add items to order.');
+      return;
+    }
+
+    if (chosenMethod === 'online_card') {
+      await handleOnlinePayment();
+      return;
+    }
+
+    setPaymentError(null);
+    setIsSubmitting(true);
+    setProcessingStatus('Registering Cash on Delivery order with kitchen...');
+    await new Promise((r) => setTimeout(r, 500));
+    await completeOrder(chosenMethod);
   };
 
   return (
@@ -600,14 +598,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   Choose How to Pay
                 </span>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   
                   {/* Option 1: Online Card */}
                   <button
                     type="button"
                     onClick={() => {
                       setPaymentMethod('online_card');
-                      setCardError(null);
+                      setPaymentError(null);
                     }}
                     className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                       paymentMethod === 'online_card'
@@ -625,35 +623,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         Online Card
                       </h4>
                       <p className="text-[10px] text-slate-400 mt-0.5">
-                        Visa, Mastercard, Amex
-                      </p>
-                    </div>
-                  </button>
-
-                  {/* Option 2: Apple Pay / Google Pay / Wallets */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPaymentMethod('apple_pay');
-                      setCardError(null);
-                    }}
-                    className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
-                      paymentMethod === 'apple_pay'
-                        ? 'bg-red-600/20 border-red-500 text-white shadow-lg ring-1 ring-red-500'
-                        : 'bg-neutral-900/80 border-neutral-800 text-slate-400 hover:border-neutral-700'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="w-8 h-8 rounded-xl bg-neutral-800 border border-neutral-700 flex items-center justify-center text-white font-bold text-xs">
-                        Pay
-                      </div>
-                    </div>
-                    <div>
-                      <h4 className="font-display font-bold text-xs sm:text-sm text-white">
-                        Apple / Google Pay
-                      </h4>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        1-Click device wallet
+                        Cards, Apple Pay & Google Pay
                       </p>
                     </div>
                   </button>
@@ -663,7 +633,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     type="button"
                     onClick={() => {
                       setPaymentMethod('cash');
-                      setCardError(null);
+                      setPaymentError(null);
                     }}
                     className={`p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between ${
                       paymentMethod === 'cash'
@@ -689,115 +659,42 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               </div>
 
-              {/* CARD DETAILS FORM (When online_card is selected) */}
+              {/* ONLINE CARD / WALLET PAYMENT (Stripe Payment Element) */}
               {paymentMethod === 'online_card' && (
                 <div className="p-4 sm:p-5 rounded-2xl bg-neutral-950 border border-red-900/40 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
                     <div className="flex items-center gap-2">
                       <Lock className="w-4 h-4 text-emerald-400" />
-                      <span className="font-bold text-xs text-white">Card Payment Details</span>
+                      <span className="font-bold text-xs text-white">Secure Card Payment</span>
                     </div>
                     <PaymentMethodBadges size="sm" />
                   </div>
 
-                  <div className="space-y-3">
-                    {/* Cardholder Name */}
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">Name on Card *</label>
-                      <input
-                        type="text"
-                        value={cardholderName}
-                        onChange={(e) => setCardholderName(e.target.value)}
-                        placeholder="e.g. John Miller"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white text-xs focus:outline-none focus:border-red-500 font-medium"
-                      />
-                    </div>
-
-                    {/* Card Number */}
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-300">Card Number *</label>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={cardNumber}
-                          onChange={handleCardNumberChange}
-                          placeholder="4532 •••• •••• 8892"
-                          className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white text-xs focus:outline-none focus:border-red-500 font-mono tracking-wider"
-                        />
-                        <CreditCard className="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" />
-                      </div>
-                    </div>
-
-                    {/* Expiry & CVC */}
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300">Expiry (MM/YY) *</label>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={cardExpiry}
-                          onChange={handleCardExpiryChange}
-                          placeholder="MM/YY"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white text-xs focus:outline-none focus:border-red-500 font-mono"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
-                          <span>CVC / CVV *</span>
-                          <span className="text-[10px] text-slate-400">3 or 4 digits</span>
-                        </label>
-                        <div className="relative">
-                          <input
-                            type="password"
-                            inputMode="numeric"
-                            value={cardCvc}
-                            onChange={handleCardCvcChange}
-                            placeholder="•••"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-white text-xs focus:outline-none focus:border-red-500 font-mono"
-                          />
-                          <Lock className="w-3.5 h-3.5 text-slate-400 absolute right-3.5 top-3 pointer-events-none" />
-                        </div>
-                      </div>
-                    </div>
-
-                    {cardError && (
-                      <p className="text-xs text-red-400 font-bold bg-red-950/40 p-2 rounded-lg border border-red-900/60">
-                        {cardError}
-                      </p>
-                    )}
-
-                    <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
-                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>Card details are encrypted and never stored locally.</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* APPLE PAY / GOOGLE PAY BUTTON (When apple_pay is selected) */}
-              {paymentMethod === 'apple_pay' && (
-                <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-800 text-center space-y-4">
-                  <div className="max-w-sm mx-auto space-y-2">
-                    <span className="text-xs text-slate-300 font-semibold block">
-                      Fast 1-Click Wallet Checkout
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleExecutePaymentAndOrder('apple_pay')}
-                      disabled={isSubmitting}
-                      className="w-full py-3.5 px-6 rounded-2xl bg-white hover:bg-neutral-100 text-black font-display font-bold text-sm flex items-center justify-center gap-2 shadow-xl active:scale-98 transition-all"
+                  {clientSecret && stripePromise ? (
+                    <Elements
+                      key={clientSecret}
+                      stripe={stripePromise}
+                      options={{ clientSecret, appearance: STRIPE_APPEARANCE }}
                     >
-                      <span className="text-base font-black"></span>
-                      <span>Pay with Apple Pay (£{totalAmount.toFixed(2)})</span>
-                    </button>
-                    <p className="text-[10px] text-slate-400">
-                      Authenticates using Touch ID, Face ID, or Passcode on compatible iOS/macOS devices.
+                      <StripeCardForm ref={stripeFormRef} disabled={isSubmitting} />
+                    </Elements>
+                  ) : !paymentError ? (
+                    <div className="py-6 text-center text-xs text-slate-400">Preparing your secure payment…</div>
+                  ) : null}
+
+                  {paymentError && (
+                    <p className="text-xs text-red-400 font-bold bg-red-950/40 p-2 rounded-lg border border-red-900/60">
+                      {paymentError}
                     </p>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-400">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Card details are entered into Stripe's secure form and never reach our servers.</span>
                   </div>
                 </div>
               )}
+
 
               {/* CASH ON DELIVERY EXPLANATION */}
               {paymentMethod === 'cash' && (
@@ -1001,27 +898,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 Back
               </button>
 
-              {paymentMethod === 'apple_pay' ? (
-                <button
-                  type="button"
-                  onClick={() => handleExecutePaymentAndOrder('apple_pay')}
-                  disabled={isSubmitting}
-                  className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-white hover:bg-neutral-100 text-black font-display text-sm font-bold flex items-center justify-center gap-2 shadow-xl disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <span className="flex items-center gap-2 text-neutral-800">
-                      <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
-                      <span>{processingStatus}</span>
-                    </span>
-                  ) : (
-                    <span>Pay with Apple Pay (£{totalAmount.toFixed(2)})</span>
-                  )}
-                </button>
-              ) : paymentMethod === 'online_card' ? (
+              {paymentMethod === 'online_card' ? (
                 <button
                   type="button"
                   onClick={() => handleExecutePaymentAndOrder('online_card')}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !clientSecret}
                   className="cartoon-btn-primary flex-1 sm:flex-none px-6 py-3 rounded-xl text-white font-display text-sm font-bold flex items-center justify-center gap-2 shadow-xl disabled:opacity-50"
                 >
                   {isSubmitting ? (

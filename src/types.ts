@@ -42,6 +42,7 @@ export interface TransactionRecord {
   deliveryFee: number;
   platformFee: number; // 5% online ordering & platform fee
   total: number;
+  paymentIntentId?: string; // Stripe PaymentIntent id for online card orders
   allergens: AllergenInfo;
   kitchenNotes?: string;
   createdAt: string;
