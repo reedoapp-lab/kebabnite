@@ -41,10 +41,12 @@ a { color:var(--main); }
 .hero svg { display:block; margin:14px auto 0; }
 .hero .quote { font-family:'Fraunces', Georgia, serif; font-style:italic; font-size:1.25rem; margin-top:18px; opacity:.97; }
 .topnav { position:sticky; top:0; z-index:10; background:#fff; border-bottom:4px solid var(--main);
-  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:10px 18px; font-weight:800; }
-.topnav a { text-decoration:none; color:var(--ink); padding:6px 10px; border-radius:8px; }
+  display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:6px 14px; font-weight:800; font-size:.92rem; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+.topnav label { font-size:.92rem; }
+section, details.week { scroll-margin-top:72px; }
+.topnav a { text-decoration:none; color:var(--ink); padding:4px 8px; border-radius:8px; }
 .topnav a:hover { background:var(--tint); }
-.topnav select, .topnav button { font:inherit; padding:6px 10px; border-radius:8px; border:2px solid var(--main); background:#fff; color:var(--ink); cursor:pointer; }
+.topnav select, .topnav button { font:inherit; font-size:.88rem; padding:4px 8px; border-radius:8px; border:2px solid var(--main); background:#fff; color:var(--ink); cursor:pointer; }
 .topnav .spacer { flex:1; }
 main { max-width: 980px; margin: 0 auto; padding: 22px 18px 60px; }
 .card { background:var(--paper); border-radius:18px; padding:26px 24px; margin:0 0 26px; box-shadow:0 2px 0 var(--line), 0 10px 30px rgba(0,0,0,.05); }
@@ -85,7 +87,7 @@ textarea.field { min-height:90px; resize:vertical; }
 .recipe .rating { width:70px; }
 details.more summary { cursor:pointer; font-weight:800; color:var(--main); }
 details.more p { margin:8px 0; }
-.weeks-list details.week { background:#fff; border-radius:16px; margin:0 0 14px; border:2px solid var(--line); overflow:hidden; scroll-margin-top:70px; }
+.weeks-list details.week { background:#fff; border-radius:16px; margin:0 0 14px; border:2px solid var(--line); overflow:hidden; scroll-margin-top:84px; }
 details.week > summary { cursor:pointer; list-style:none; padding:14px 18px; font-family:'Fraunces', Georgia, serif; font-weight:800; font-size:1.2rem; background:var(--tint); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 details.week > summary::-webkit-details-marker { display:none; }
 details.week > summary::after { content:"▾"; margin-left:auto; color:var(--main); }
@@ -605,7 +607,7 @@ def page(key):
     nav = (f'<nav class="topnav noprint" style="--main:{main};--tint:{ed["tint"]}">'
            f'<a href="#how">Start</a><a href="#profile">Profile</a><a href="#progress">Progress</a>'
            f'<a href="#spring">Seasons</a><a href="#m1">Monthly</a><a href="#weeks">Weeks</a>'
-           f'<label>Jump to week <select id="week-jump"><option value="">choose</option>{options}</select></label>'
+           f'<label>Go to week <select id="week-jump"><option value="">choose</option>{options}</select></label>'
            f'<span class="spacer"></span>'
            f'<button id="print-btn" type="button">Print / Save PDF</button>'
            f'<button id="reset-btn" type="button">Reset my ticks</button></nav>')
