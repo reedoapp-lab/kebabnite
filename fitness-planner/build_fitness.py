@@ -53,7 +53,7 @@ EDITIONS = {
     "vegan": {"file": "Fitness-Planner-Vegan-ORANGE.pdf", "title": "Vegan Edition",
               "main": "#E8771E", "tint": "#FCEBDC", "icon": "carrot"},
     "meat": {"file": "Fitness-Planner-Meat-Lovers-RED.pdf", "title": "Meat Lovers Edition",
-             "main": "#B71C1C", "tint": "#F8DEDE", "icon": "drumstick"},
+             "main": "#B71C1C", "tint": "#F8DEDE", "icon": "steak"},
 }
 
 SEASONS = {
@@ -491,11 +491,41 @@ def dumbbell(c, x, y, s, col):
     c.restoreState()
 
 
+def steak(c, x, y, s, col):
+    """Cartoon steak: red meat with a cream fat rim and marbling."""
+
+    def outline(k):
+        p = c.beginPath()
+        p.moveTo(-0.8 * k * s, -0.1 * k * s)
+        p.curveTo(-0.95 * k * s, 0.5 * k * s, -0.4 * k * s, 0.75 * k * s, 0, 0.6 * k * s)
+        p.curveTo(0.45 * k * s, 0.8 * k * s, 0.95 * k * s, 0.5 * k * s, 0.85 * k * s, 0)
+        p.curveTo(0.95 * k * s, -0.5 * k * s, 0.4 * k * s, -0.7 * k * s, 0, -0.55 * k * s)
+        p.curveTo(-0.4 * k * s, -0.75 * k * s, -0.9 * k * s, -0.5 * k * s, -0.8 * k * s, -0.1 * k * s)
+        p.close()
+        return p
+
+    c.saveState()
+    c.translate(x, y)
+    c.setFillColor(HexColor("#F7E3CF"))
+    c.drawPath(outline(1.0), fill=1, stroke=0)
+    c.setFillColor(HexColor(col))
+    c.drawPath(outline(0.86), fill=1, stroke=0)
+    c.setStrokeColor(HexColor("#F7E3CF"))
+    c.setLineWidth(max(1, s * 0.05))
+    c.setLineCap(1)
+    c.line(-0.4 * s, 0.1 * s, -0.1 * s, -0.2 * s)
+    c.line(0.0, 0.25 * s, 0.35 * s, -0.02 * s)
+    c.line(-0.3 * s, -0.3 * s, 0.12 * s, -0.4 * s)
+    c.restoreState()
+
+
 def icon(c, kind, x, y, s, col):
     if kind == "leaf":
         leaf(c, x, y, s, col)
     elif kind == "carrot":
         carrot(c, x, y, s, col)
+    elif kind == "steak":
+        steak(c, x, y, s, col)
     else:
         drumstick(c, x, y, s, col)
 
