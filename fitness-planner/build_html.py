@@ -137,19 +137,43 @@ ul.groc li.gl .field { flex:1; }
 JS = """
 (function(){
   const KEY = document.body.dataset.key;
+  const SYNC = document.body.dataset.sync || '';   // set when served by the member app
   let state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} refreshStats(); };
+  let timer = null;
+  const pushServer = () => {
+    if (!SYNC) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fetch(SYNC, { method: 'PUT', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) })
+        .catch(() => {});
+    }, 400);
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} pushServer(); refreshStats(); };
+  const applyState = () => {
+    document.querySelectorAll('[data-id]').forEach(el => {
+      const id = el.dataset.id;
+      if (state[id] === undefined) return;
+      if (el.type === 'checkbox') el.checked = !!state[id]; else el.value = state[id];
+    });
+    refreshStats();
+  };
   document.querySelectorAll('[data-id]').forEach(el => {
     const id = el.dataset.id;
     if (el.type === 'checkbox') {
-      if (state[id] !== undefined) el.checked = !!state[id];
       el.addEventListener('change', () => { state[id] = el.checked; save(); });
     } else {
-      if (state[id] !== undefined) el.value = state[id];
       el.addEventListener('input', () => { state[id] = el.value; save(); });
     }
   });
+  applyState();
+  if (SYNC) {
+    fetch(SYNC, { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(serverState => { state = Object.assign({}, state, serverState || {}); applyState(); })
+      .catch(() => {});
+  }
   function refreshStats(){
     const count = (sel) => [...document.querySelectorAll(sel)].filter(el => el.checked).length;
     const total = (sel) => document.querySelectorAll(sel).length;
@@ -179,7 +203,7 @@ JS = """
   const reset = document.getElementById('reset-btn');
   if (reset) reset.addEventListener('click', () => {
     if (confirm('Clear all ticks and notes saved in this browser for this edition?')) {
-      localStorage.removeItem(KEY); location.reload();
+      localStorage.removeItem(KEY); state = {}; if (SYNC) { fetch(SYNC, {method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'}).finally(() => location.reload()); } else { location.reload(); }
     }
   });
 })();
@@ -595,7 +619,7 @@ def week_section(ed, key, n, mon):
 </details>"""
 
 
-def page(key):
+def page(key, sync_url=None):
     ed = EDITIONS[key]
     main = ed["main"]
     seasons = "".join(season_section(ed, key, s) for s in SEASONS)
@@ -624,7 +648,7 @@ def page(key):
 <title>Fit Planner 2027 · {esc(ed['title'])}</title>
 <style>{css_vars}{CSS}</style>
 </head>
-<body data-key="fit-planner-{key}" style="--main:{main};--tint:{ed['tint']}">
+<body data-key="fit-planner-{key}" data-sync="{sync_url or ''}" style="--main:{main};--tint:{ed['tint']}">
 {cover(ed, key)}
 {nav}
 <main>
@@ -649,12 +673,22 @@ def page(key):
 """
 
 
+APP_DIR = os.path.join(HERE, "..", "fitness-app", "planners")
+
+
 def build():
+    os.makedirs(APP_DIR, exist_ok=True)
     for key, ed in EDITIONS.items():
-        path = os.path.join(HERE, ed["file"].replace(".pdf", ".html"))
+        name = ed["file"].replace(".pdf", ".html")
+        path = os.path.join(HERE, name)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(page(key))
         print("Wrote", path, f"{os.path.getsize(path) // 1024} KB")
+        # Copy served by the member app: progress syncs with the account.
+        app_path = os.path.join(APP_DIR, f"{key}.html")
+        with open(app_path, "w", encoding="utf-8") as fh:
+            fh.write(page(key, sync_url=f"/api/progress/{key}"))
+        print("Wrote", app_path)
 
 
 if __name__ == "__main__":

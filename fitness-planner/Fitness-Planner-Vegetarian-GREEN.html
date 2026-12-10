@@ -121,7 +121,7 @@ ul.groc li.gl .field { flex:1; }
 }
 </style>
 </head>
-<body data-key="fit-planner-vegetarian" style="--main:#2E8B57;--tint:#E0F2E8">
+<body data-key="fit-planner-vegetarian" data-sync="" style="--main:#2E8B57;--tint:#E0F2E8">
 
 <header class="hero" style="--main:#2E8B57;--tint:#E0F2E8">
   <div class="kicker">PRINTABLE · FILLABLE · A4 · BROWSER</div>
@@ -1726,19 +1726,43 @@ ul.groc li.gl .field { flex:1; }
 <script>
 (function(){
   const KEY = document.body.dataset.key;
+  const SYNC = document.body.dataset.sync || '';   // set when served by the member app
   let state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { state = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} refreshStats(); };
+  let timer = null;
+  const pushServer = () => {
+    if (!SYNC) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fetch(SYNC, { method: 'PUT', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) })
+        .catch(() => {});
+    }, 400);
+  };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} pushServer(); refreshStats(); };
+  const applyState = () => {
+    document.querySelectorAll('[data-id]').forEach(el => {
+      const id = el.dataset.id;
+      if (state[id] === undefined) return;
+      if (el.type === 'checkbox') el.checked = !!state[id]; else el.value = state[id];
+    });
+    refreshStats();
+  };
   document.querySelectorAll('[data-id]').forEach(el => {
     const id = el.dataset.id;
     if (el.type === 'checkbox') {
-      if (state[id] !== undefined) el.checked = !!state[id];
       el.addEventListener('change', () => { state[id] = el.checked; save(); });
     } else {
-      if (state[id] !== undefined) el.value = state[id];
       el.addEventListener('input', () => { state[id] = el.value; save(); });
     }
   });
+  applyState();
+  if (SYNC) {
+    fetch(SYNC, { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(serverState => { state = Object.assign({}, state, serverState || {}); applyState(); })
+      .catch(() => {});
+  }
   function refreshStats(){
     const count = (sel) => [...document.querySelectorAll(sel)].filter(el => el.checked).length;
     const total = (sel) => document.querySelectorAll(sel).length;
@@ -1768,7 +1792,7 @@ ul.groc li.gl .field { flex:1; }
   const reset = document.getElementById('reset-btn');
   if (reset) reset.addEventListener('click', () => {
     if (confirm('Clear all ticks and notes saved in this browser for this edition?')) {
-      localStorage.removeItem(KEY); location.reload();
+      localStorage.removeItem(KEY); state = {}; if (SYNC) { fetch(SYNC, {method:'PUT', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'}).finally(() => location.reload()); } else { location.reload(); }
     }
   });
 })();
