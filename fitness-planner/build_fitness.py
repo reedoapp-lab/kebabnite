@@ -805,7 +805,7 @@ def season_overview(c, ed, key, season):
         c.setFont("Body-Bold", 11)
         c.drawString(62, top - 46,
                      f"≈ {r['kcal']} kcal  ·  {r['p']} g protein  ·  {r['c']} g carbs  ·  {r['f']} g fat  (per serving)")
-        para(c, "  ·  ".join(r["ing"]), 62, top - 66, 290, size=10.5, leading=14)
+        para(c, "  ·  ".join(r["ing"]), 62, top - 66, 290, size=11.5, leading=16)
         meal_art(c, r, ed, 425, top - 92, 30)
         tick(c, ed, W - 100, top - 40, size=14, kind="check")
         c.setFillColor(INK)
@@ -842,11 +842,11 @@ def recipe_card(c, ed, key, season, r):
     for item in r["ing"]:
         c.setFillColor(HexColor(ed["main"]))
         c.circle(46, y + 4, 2.5, stroke=0, fill=1)
-        y = para(c, item, 58, y, W - 110, size=11, leading=15) - 4
+        y = para(c, item, 58, y, W - 110, size=12.5, leading=17) - 4
     c.setFillColor(INK)
     c.setFont("Serif-Bold", 16)
     c.drawString(40, y - 14, "Method")
-    y = para(c, r["method"], 40, y - 36, W - 80, size=11, leading=16)
+    y = para(c, r["method"], 40, y - 36, W - 80, size=12.5, leading=18)
     base = 150
     tick(c, ed, 40, base, size=16, kind="check")
     c.setFillColor(INK)
@@ -925,7 +925,7 @@ def gym_week(c, ed, n, mon):
         c.setFillColor(INK)
         c.setFont("Body-Bold", 11)
         c.drawString(cols["day"], y + 16, f"{day:%a} {day.day}")
-        field(c, cols["work"], y + 12, 190, h=16, size=10)
+        field(c, cols["work"], y + 12, 190, h=16, size=11)
         field(c, cols["time"], y + 12, 52, h=16, size=10)
         tick(c, ed, cols["tick"] + 4, y + 11, size=14, kind="check")
         tick(c, ed, cols["cross"] + 4, y + 11, size=14, kind="cross")
@@ -950,7 +950,7 @@ def gym_week(c, ed, n, mon):
     for h_i, hab in enumerate(habits):
         y = hb_top - 30 - h_i * 26
         c.setFillColor(INK)
-        c.setFont("Body", 10.5)
+        c.setFont("Body", 11.5)
         c.drawString(40, y + 2, hab)
         for d in range(7):
             x = habit_x0 + d * 44
@@ -1005,7 +1005,7 @@ def meal_week(c, ed, key, n, mon):
         c.setFont("Body", 9)
         c.drawString(44, y + 5, f"{day.day} {day:%b}")
         for label, x, w in cols[1:5]:
-            field(c, x + 2, y + 12, w - 6, h=16, size=9)
+            field(c, x + 2, y + 12, w - 6, h=16, size=10)
         tick(c, ed, 500, y + 11, size=13, kind="check")
         tick(c, ed, 530, y + 11, size=13, kind="cross")
 
