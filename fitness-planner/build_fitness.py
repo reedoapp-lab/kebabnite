@@ -382,11 +382,11 @@ def centred_quote(c, text, cx, y_top, max_width, size=13, color=INK):
     return y
 
 
-def header(c, ed, title, sub=None):
+def header(c, ed, title, sub=None, max_w=W - 80):
     c.setFillColor(HexColor(ed["main"]))
     c.rect(0, H - 100, W, 100, stroke=0, fill=1)
     size = 28
-    while stringWidth(title, "Serif-Bold", size) > W - 80 and size > 16:
+    while stringWidth(title, "Serif-Bold", size) > max_w and size > 16:
         size -= 1
     c.setFillColor(white)
     c.setFont("Serif-Bold", size)
@@ -498,6 +498,160 @@ def icon(c, kind, x, y, s, col):
         carrot(c, x, y, s, col)
     else:
         drumstick(c, x, y, s, col)
+
+
+# ---------- cartoon meal bowls ----------
+
+def _ell(c, x, y, rx, ry, col):
+    c.setFillColor(HexColor(col))
+    c.ellipse(x - rx, y - ry, x + rx, y + ry, stroke=0, fill=1)
+
+
+def _dot(c, x, y, r, col):
+    c.setFillColor(HexColor(col))
+    c.circle(x, y, r, stroke=0, fill=1)
+
+
+def _box(c, x, y, w, h, col):
+    c.setFillColor(HexColor(col))
+    c.roundRect(x - w / 2, y - h / 2, w, h, min(w, h) * 0.3, stroke=0, fill=1)
+
+
+def meal_art(c, recipe, ed, cx, cy, s):
+    """Draw a smiling cartoon bowl. Contents are picked from the recipe text."""
+    t = (recipe["name"] + " " + " ".join(recipe["ing"])).lower()
+
+    def has(*words):
+        return any(w in t for w in words)
+
+    main = HexColor(ed["main"])
+    # bowl body
+    p = c.beginPath()
+    p.moveTo(cx - s, cy)
+    p.curveTo(cx - s, cy - 0.9 * s, cx - 0.5 * s, cy - 1.0 * s, cx, cy - 1.0 * s)
+    p.curveTo(cx + 0.5 * s, cy - 1.0 * s, cx + s, cy - 0.9 * s, cx + s, cy)
+    p.close()
+    c.saveState()
+    c.setFillColor(white)
+    c.setStrokeColor(main)
+    c.setLineWidth(max(1.5, s * 0.06))
+    c.drawPath(p, fill=1, stroke=1)
+    c.restoreState()
+    # rim and food base
+    base = "#F4EFE3"
+    if has("rice", "risotto"):
+        base = "#F5EBD3"
+    elif has("quinoa"):
+        base = "#E9D9A6"
+    elif has("pasta", "orzo", "shell", "spaghetti", "noodle", "soba", "bolognese"):
+        base = "#F2D27A"
+    elif has("bread", "sourdough", "toast", "wrap", "pancake", "couscous", "bulgur", "farro", "barley"):
+        base = "#D9A366"
+    c.saveState()
+    c.setFillColor(HexColor(base))
+    c.setStrokeColor(main)
+    c.setLineWidth(max(1, s * 0.04))
+    c.ellipse(cx - s, cy - 0.2 * s, cx + s, cy + 0.4 * s, stroke=1, fill=1)
+    c.restoreState()
+
+    # protein (one) at centre
+    px, py = cx, cy + 0.25 * s
+    if has("chicken"):
+        _ell(c, px - 0.12 * s, py, 0.24 * s, 0.17 * s, "#C8773A")
+        _dot(c, px + 0.16 * s, py - 0.02 * s, 0.07 * s, "#FFF6E5")
+    elif has("beef", "steak", "mince") and not has("turkey"):
+        _box(c, px, py, 0.55 * s, 0.34 * s, "#8B3E2F")
+        c.setStrokeColor(HexColor("#F3D9C4"))
+        c.setLineWidth(max(1, s * 0.03))
+        c.line(px - 0.15 * s, py + 0.05 * s, px + 0.1 * s, py - 0.05 * s)
+    elif has("turkey"):
+        _box(c, px, py, 0.55 * s, 0.34 * s, "#D08B4E")
+    elif has("pork"):
+        _box(c, px, py, 0.55 * s, 0.34 * s, "#E08E7A")
+    elif has("salmon", "cod", "tuna"):
+        col = "#F4875B" if has("salmon") else ("#E9EEF2" if has("cod") else "#D9685A")
+        _ell(c, px, py, 0.32 * s, 0.16 * s, col)
+        p2 = c.beginPath()
+        p2.moveTo(px + 0.3 * s, py)
+        p2.lineTo(px + 0.48 * s, py + 0.14 * s)
+        p2.lineTo(px + 0.48 * s, py - 0.14 * s)
+        p2.close()
+        c.setFillColor(HexColor(col))
+        c.drawPath(p2, fill=1, stroke=0)
+        _dot(c, px - 0.18 * s, py + 0.04 * s, 0.03 * s, "#2B2B2B")
+    elif has("egg"):
+        for dx in (-0.2, 0.2):
+            _ell(c, px + dx * s, py, 0.2 * s, 0.16 * s, "#FFFFFF")
+            _dot(c, px + dx * s, py, 0.08 * s, "#F5B82E")
+    elif has("tofu", "tempeh"):
+        _box(c, px, py, 0.4 * s, 0.4 * s, "#FFF4D6")
+    elif has("paneer", "halloumi", "feta", "ricotta", "mozzarella", "cottage"):
+        _box(c, px, py, 0.42 * s, 0.34 * s, "#FFF0B3")
+        _dot(c, px - 0.1 * s, py + 0.04 * s, 0.03 * s, "#E8CF7A")
+    elif has("chickpea", "lentil", "bean", "edamame"):
+        for i in range(7):
+            _dot(c, px + (i % 4 - 1.5) * 0.12 * s, py + (i // 4 - 0.5) * 0.12 * s, 0.06 * s, "#D9A441")
+    elif has("yogurt"):
+        _ell(c, px, py, 0.38 * s, 0.2 * s, "#FFFFFF")
+
+    # up to two vegetables on the sides
+    spots = [(-0.55, 0.42), (0.55, 0.45)]
+    veg = []
+    if has("tomato"):
+        veg.append("tomato")
+    if has("spinach", "kale", "greens", "cavolo", "rocket", "lettuce", "gem", "green beans",
+           "asparagus", "broccoli", "cucumber", "mint", "parsley", "basil", "coriander", "dill", "pea"):
+        veg.append("greens")
+    if has("carrot", "squash", "pumpkin", "sweet potato", "parsnip"):
+        veg.append("orange")
+    if has("pepper"):
+        veg.append("pepper")
+    if has("berr"):
+        veg.append("berries")
+    if has("corn"):
+        veg.append("corn")
+    if has("mushroom"):
+        veg.append("mushroom")
+    if has("apple"):
+        veg.append("apple")
+    for kind, (dx, dy) in zip(veg[:2], spots):
+        x, y = cx + dx * s, cy + dy * s
+        if kind == "tomato":
+            _dot(c, x, y, 0.14 * s, "#E0463B")
+            leaf(c, x, y + 0.1 * s, 0.22 * s, "#2E8B57")
+        elif kind == "greens":
+            leaf(c, x - 0.05 * s, y - 0.05 * s, 0.32 * s, "#3FA06A")
+            leaf(c, x + 0.1 * s, y - 0.02 * s, 0.26 * s, "#2E8B57")
+        elif kind == "orange":
+            for k in range(3):
+                _dot(c, x + (k - 1) * 0.14 * s, y + (k % 2) * 0.06 * s, 0.09 * s, "#F28C28")
+        elif kind == "pepper":
+            _box(c, x, y, 0.3 * s, 0.24 * s, "#E53935")
+        elif kind == "berries":
+            for k in range(4):
+                _dot(c, x + (k % 2 - 0.5) * 0.14 * s, y + (k // 2 - 0.5) * 0.14 * s, 0.07 * s,
+                     "#7E57C2" if k % 2 else "#D81B60")
+        elif kind == "corn":
+            for k in range(3):
+                _dot(c, x + (k - 1) * 0.12 * s, y, 0.08 * s, "#F4C430")
+        elif kind == "mushroom":
+            _ell(c, x, y + 0.03 * s, 0.16 * s, 0.1 * s, "#D7B99A")
+            _box(c, x, y - 0.07 * s, 0.07 * s, 0.1 * s, "#F5EBD9")
+        elif kind == "apple":
+            _dot(c, x, y, 0.14 * s, "#E53935")
+            leaf(c, x + 0.03 * s, y + 0.12 * s, 0.14 * s, "#2E8B57")
+
+    # face on the bowl body and cheeks
+    c.saveState()
+    c.setFillColor(HexColor("#2B2B2B"))
+    c.circle(cx - 0.36 * s, cy - 0.5 * s, 0.07 * s, stroke=0, fill=1)
+    c.circle(cx + 0.36 * s, cy - 0.5 * s, 0.07 * s, stroke=0, fill=1)
+    c.setStrokeColor(HexColor("#2B2B2B"))
+    c.setLineWidth(max(1, s * 0.04))
+    c.arc(cx - 0.22 * s, cy - 0.78 * s, cx + 0.22 * s, cy - 0.34 * s, 200, 140)
+    c.restoreState()
+    _dot(c, cx - 0.6 * s, cy - 0.6 * s, 0.09 * s, "#F8A5A5")
+    _dot(c, cx + 0.6 * s, cy - 0.6 * s, 0.09 * s, "#F8A5A5")
 
 
 # ---------- pages ----------
@@ -621,13 +775,14 @@ def season_overview(c, ed, key, season):
         c.setFont("Body-Bold", 11)
         c.drawString(62, top - 46,
                      f"≈ {r['kcal']} kcal  ·  {r['p']} g protein  ·  {r['c']} g carbs  ·  {r['f']} g fat  (per serving)")
-        para(c, "  ·  ".join(r["ing"]), 62, top - 66, 330, size=10.5, leading=14)
-        tick(c, ed, W - 130, top - 40, size=14, kind="check")
+        para(c, "  ·  ".join(r["ing"]), 62, top - 66, 290, size=10.5, leading=14)
+        meal_art(c, r, ed, 425, top - 92, 30)
+        tick(c, ed, W - 100, top - 40, size=14, kind="check")
         c.setFillColor(INK)
         c.setFont("Body", 10)
-        c.drawString(W - 110, top - 36, "Tried it")
-        tick(c, ed, W - 130, top - 70, size=14, kind="cross")
-        c.drawString(W - 110, top - 66, "Skip")
+        c.drawString(W - 78, top - 36, "Tried it")
+        tick(c, ed, W - 100, top - 70, size=14, kind="cross")
+        c.drawString(W - 78, top - 66, "Skip")
         c.setFont("Body", 10)
         c.drawString(62, top - 150, "Rating (1–10)")
         field(c, 140, top - 152, 60, h=14, size=10)
@@ -636,7 +791,8 @@ def season_overview(c, ed, key, season):
 
 def recipe_card(c, ed, key, season, r):
     colour, _, _ = SEASONS[season]
-    header(c, ed, r["name"], f"{season}  ·  {ed['title']}")
+    header(c, ed, r["name"], f"{season}  ·  {ed['title']}", max_w=W - 190)
+    meal_art(c, r, ed, W - 80, H - 44, 26)
     stats = [(f"{r['kcal']}", "kcal"), (f"{r['p']} g", "protein"), (f"{r['c']} g", "carbs"), (f"{r['f']} g", "fat")]
     bw = (W - 80 - 30) / 4
     for i, (val, lbl) in enumerate(stats):
